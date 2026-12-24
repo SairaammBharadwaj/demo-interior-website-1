@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { projects, imageUrl, imageWidths, thumbnailWidth } from './src/data/studio.js';
+import { searchFiles, structuredData } from './build/search.js';
 
 // Keep historical photo collections in place locally, outside the release.
 function studioAssets() {
@@ -10,7 +11,7 @@ function studioAssets() {
     apply: 'build',
     generateBundle() {
       const files = [
-        '/favicon.svg', '/dream-space-interiors.jpg',
+        '/favicon.svg', '/dream-space-interiors.jpg', '/404.html',
         ...readdirSync('public/assets/fonts').filter(file => /\.(ttf|txt)$/.test(file))
           .map(file => '/assets/fonts/' + file),
         ...projects.flatMap(project => project.views.flatMap(view =>
@@ -24,8 +25,8 @@ function studioAssets() {
   };
 }
 
-// Link crawlers read the static HTML before React starts.
-function sharePreview(mode) {
+// Search engines and link previews must see the same canonical URL before React starts.
+function studioMetadata(mode) {
   const env = loadEnv(mode, '.', ['VITE_SITE_URL', 'CF_PAGES_URL', 'VERCEL_URL', 'VERCEL_PROJECT_PRODUCTION_URL']);
   const vercelHost = env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL;
   const site = env.VITE_SITE_URL || env.CF_PAGES_URL || (vercelHost && 'https://' + vercelHost);
@@ -33,15 +34,30 @@ function sharePreview(mode) {
     throw new Error('Use the public HTTPS address for VITE_SITE_URL.');
   }
   return {
-    name: 'studio-share-preview',
+    name: 'studio-metadata',
+    generateBundle() {
+      if (!site) throw new Error('Set VITE_SITE_URL to the public website address before building.');
+      for (const [fileName, source] of Object.entries(searchFiles(new URL(site).origin))) {
+        this.emitFile({ type: 'asset', fileName, source });
+      }
+    },
     transformIndexHtml(html, context) {
       const address = site || context.server?.resolvedUrls?.local[0];
-      return html.replaceAll('__STUDIO_ORIGIN__', address ? new URL(address).origin : '');
+      const origin = address ? new URL(address).origin : '';
+      return {
+        html: html.replaceAll('__STUDIO_ORIGIN__', origin),
+        tags: [{
+          tag: 'script',
+          attrs: { type: 'application/ld+json' },
+          children: JSON.stringify(structuredData(origin)).replaceAll('<', '\\u003c'),
+          injectTo: 'head',
+        }],
+      };
     },
   };
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), studioAssets(), sharePreview(mode)],
+  plugins: [react(), studioAssets(), studioMetadata(mode)],
   build: { copyPublicDir: false },
 }));

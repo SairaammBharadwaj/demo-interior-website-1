@@ -1,6 +1,8 @@
 const INTRO_SESSION_KEY = 'dream-space:intro-seen';
 
 export function shouldSkipIntro() {
+  // A direct link should take visitors straight to the requested section.
+  if (window.location.hash) return true;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
   try {
     return window.sessionStorage.getItem(INTRO_SESSION_KEY) === '1';

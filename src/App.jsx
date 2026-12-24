@@ -39,7 +39,7 @@ export default function App() {
       rememberIntro();
       // Wait for the intro and web fonts so the sections above the target have their final height.
       const section = window.location.hash.slice(1);
-      if (section === 'contact' || section === 'services') {
+      if (section && document.getElementById(section)) {
         let cancelled = false;
         document.fonts.ready.then(() => {
           if (!cancelled && window.location.hash === '#' + section) {

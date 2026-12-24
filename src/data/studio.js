@@ -1,3 +1,10 @@
+const location = {
+  street: ['H. No. 5-100, Road Number 6', 'Budha Nagar, Buddha Nagar Colony', 'Mallikarjuna Nagar, Boduppal'],
+  city: 'Hyderabad',
+  region: 'Telangana',
+  postalCode: '500092',
+};
+
 export const studio = {
   name: 'Dream Space Interiors',
   phone: '+91 99897 12208',
@@ -6,7 +13,8 @@ export const studio = {
   whatsapp: 'https://wa.me/919989712208',
   instagram: 'https://www.instagram.com/dreamspaceinteriors22/',
   youtube: 'https://www.youtube.com/@dsinteriors_hyd',
-  address: ['H. No. 5-100, Road Number 6', 'Budha Nagar, Buddha Nagar Colony', 'Mallikarjuna Nagar, Boduppal', 'Hyderabad, Telangana 500092'],
+  location,
+  address: [...location.street, `${location.city}, ${location.region} ${location.postalCode}`],
   map: 'https://www.google.com/maps/search/?api=1&query=DS+INTERIORS%2C+H+5-100%2C+Road+Number+6%2C+Budha+Nagar%2C+Buddha+Nagar+Colony%2C+Mallikarjuna+Nagar%2C+Boduppal%2C+Hyderabad%2C+Telangana+500092',
 };
 
