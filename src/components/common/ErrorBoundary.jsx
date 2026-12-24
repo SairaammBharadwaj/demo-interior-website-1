@@ -1,35 +1,27 @@
-import React from 'react';
+import { Component } from 'react';
 
-class ErrorBoundary extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false, error: null, errorInfo: null };
+export default class ErrorBoundary extends Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
   }
 
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
-  }
-
-  componentDidCatch(error, errorInfo) {
-    console.error("ErrorBoundary caught an error", error, errorInfo);
-    this.setState({ errorInfo });
+  componentDidCatch(error, info) {
+    console.error('Could not render a studio section', error, info);
+    this.props.onError?.();
   }
 
   render() {
-    if (this.state.hasError) {
-      return (
-        <div style={{ padding: 20, color: 'red', background: '#ffebee', zIndex: 9999, position: 'relative' }}>
-          <h2>Something went wrong.</h2>
-          <details style={{ whiteSpace: 'pre-wrap' }}>
-            {this.state.error && this.state.error.toString()}
-            <br />
-            {this.state.errorInfo && this.state.errorInfo.componentStack}
-          </details>
-        </div>
-      );
-    }
-    return this.props.children;
+    if (!this.state.hasError) return this.props.children;
+    if (this.props.onError) return null;
+    return (
+      <div role="alert" className="studio-container py-6">
+        <p>This section couldn’t load.</p>
+        <button className="studio-text-link" type="button" onClick={() => this.setState({ hasError: false })}>
+          Try again
+        </button>
+      </div>
+    );
   }
 }
-
-export default ErrorBoundary;

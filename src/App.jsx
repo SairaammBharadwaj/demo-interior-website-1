@@ -1,38 +1,27 @@
-// Import the React library plus the hook used to track the opening reveal
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { LayoutGroup, MotionConfig } from 'framer-motion';
 import { shouldSkipIntro, rememberIntro } from './utils/introSession';
 import './brand.css';
 import './studio.css';
 import './refinements.css';
-// Import the opening brand-reveal overlay
 import BrandIntro from './components/common/BrandIntro';
-// Import the Navbar component from the local layout directory
 import Navbar from './components/layout/Navbar';
-// Import the Hero component from the local sections directory
 import Hero from './components/sections/Hero';
-// Import the About component from the local sections directory
 import About from './components/sections/About';
-// Import the Services component from the local sections directory
 import Services from './components/sections/Services';
-// Import the FeaturedProjects component from the local sections directory
 import FeaturedProjects from './components/sections/FeaturedProjects';
-// Import the WhyChooseUs component from the local sections directory
 import WhyChooseUs from './components/sections/WhyChooseUs';
-// Import the Contact component from the local sections directory
 import Contact from './components/sections/Contact';
-// Import the Footer component from the local layout directory
 import Footer from './components/layout/Footer';
-// Import the ErrorBoundary component from the local common directory to catch and handle errors in child components
 import ErrorBoundary from './components/common/ErrorBoundary';
-// Import the Testimonials component from the local sections directory
-import Testimonials from './components/sections/Testimonials';
-// Import the WorkProcess component from the local sections directory
+import StudioNotes from './components/sections/StudioNotes';
+import ProjectGallery from './components/common/ProjectGallery';
+import './portfolio.css';
 import WorkProcess from './components/sections/WorkProcess';
 
-// Define the main App functional component that serves as the root of the application's component tree
-function App() {
-  // Returning visitors start with the content and header logo already available.
+export default function App() {
+  const [gallery, setGallery] = useState(null);
+  const openProject = (project, view) => setGallery({ project, view });
   const [introDone, setIntroDone] = useState(shouldSkipIntro);
   const [logoRevealed, setLogoRevealed] = useState(introDone);
   const revealLogo = useCallback(() => setLogoRevealed(true), []);
@@ -48,6 +37,17 @@ function App() {
   useEffect(() => {
     if (introDone) {
       rememberIntro();
+      // Wait for the intro and web fonts so the sections above the target have their final height.
+      const section = window.location.hash.slice(1);
+      if (section === 'contact' || section === 'services') {
+        let cancelled = false;
+        document.fonts.ready.then(() => {
+          if (!cancelled && window.location.hash === '#' + section) {
+            document.getElementById(section)?.scrollIntoView({ behavior: 'instant' });
+          }
+        });
+        return () => { cancelled = true; };
+      }
       return;
     }
     const previous = document.body.style.overflow;
@@ -60,51 +60,34 @@ function App() {
     };
   }, [introDone]);
 
-  // Return the JSX (UI structure) that will be rendered by this component
   return (
-    // Render a main container div with Tailwind CSS classes for width, height, text color, overflow, positioning, and font family
-    <MotionConfig reducedMotion="user"><LayoutGroup id="studio-opening">
-    <div className="w-full min-h-screen text-primary overflow-x-hidden relative font-sans">
-      {/* Opening "Dream Space Interiors" reveal that morphs into the navbar logo */}
-      {!introDone && (
-        <ErrorBoundary>
-          <BrandIntro
-            onReveal={revealLogo}
-            onExited={finishIntro}
-          />
-        </ErrorBoundary>
-      )}
-      {/* Wrap the Navbar component in an ErrorBoundary to catch and isolate any errors that occur within it */}
-      <ErrorBoundary><Navbar logoRevealed={logoRevealed} introDone={introDone} /></ErrorBoundary>
-      {/* Render the main semantic HTML element to group the primary content of the page */}
-      <main inert={!introDone}>
-        {/* Wrap the Hero component in an ErrorBoundary */}
-        <ErrorBoundary><Hero ready={introDone} /></ErrorBoundary>
-        {/* Wrap the About component in an ErrorBoundary */}
-        <ErrorBoundary><About /></ErrorBoundary>
-        {/* Wrap the Services component in an ErrorBoundary */}
-        <ErrorBoundary><Services /></ErrorBoundary>
-        {/* Wrap the FeaturedProjects component in an ErrorBoundary */}
-        <ErrorBoundary><FeaturedProjects /></ErrorBoundary>
-        {/* Wrap the WhyChooseUs component in an ErrorBoundary */}
-        <ErrorBoundary><WhyChooseUs /></ErrorBoundary>
-        {/* Wrap the Testimonials component in an ErrorBoundary */}
-        <ErrorBoundary><Testimonials /></ErrorBoundary>
-        {/* Wrap the WorkProcess component in an ErrorBoundary */}
-        <ErrorBoundary><WorkProcess /></ErrorBoundary>
-        {/* Wrap the Contact component in an ErrorBoundary */}
-        <ErrorBoundary><Contact /></ErrorBoundary>
-      {/* Close the main semantic HTML element */}
-      </main>
-      {/* Wrap the Footer component in an ErrorBoundary */}
-      <div inert={!introDone}><ErrorBoundary><Footer /></ErrorBoundary></div>
-    {/* Close the main container div */}
-    </div>
-    </LayoutGroup></MotionConfig>
-  // Close the return statement
+    <MotionConfig reducedMotion="user">
+      <LayoutGroup id="studio-opening">
+        <div className="w-full min-h-screen text-primary overflow-x-hidden relative font-sans">
+          {!introDone && (
+            <ErrorBoundary onError={finishIntro}>
+              <BrandIntro onReveal={revealLogo} onExited={finishIntro} />
+            </ErrorBoundary>
+          )}
+          <ErrorBoundary><Navbar logoRevealed={logoRevealed} introDone={introDone} /></ErrorBoundary>
+          <main inert={!introDone}>
+            <ErrorBoundary><Hero ready={introDone} onOpen={openProject} /></ErrorBoundary>
+            <ErrorBoundary><About /></ErrorBoundary>
+            <ErrorBoundary><Services /></ErrorBoundary>
+            <ErrorBoundary><FeaturedProjects onOpen={openProject} /></ErrorBoundary>
+            <ErrorBoundary><WhyChooseUs /></ErrorBoundary>
+            <ErrorBoundary><StudioNotes onOpen={openProject} /></ErrorBoundary>
+            <ErrorBoundary><WorkProcess /></ErrorBoundary>
+            <ErrorBoundary><Contact /></ErrorBoundary>
+          </main>
+          <div inert={!introDone}><ErrorBoundary><Footer /></ErrorBoundary></div>
+          {gallery && (
+            <ErrorBoundary onError={() => setGallery(null)}>
+              <ProjectGallery {...gallery} onClose={() => setGallery(null)} />
+            </ErrorBoundary>
+          )}
+        </div>
+      </LayoutGroup>
+    </MotionConfig>
   );
-// Close the App component function definition
 }
-
-// Export the App component as the default export of this module, allowing it to be imported in other files (like main.jsx)
-export default App;

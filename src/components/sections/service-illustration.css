@@ -1,0 +1,66 @@
+.service-art {
+  display: block;
+  width: 82px;
+  height: auto;
+}
+
+.studio-service::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: var(--studio-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.studio-service:focus-visible {
+  outline: 2px solid var(--studio-gold);
+  outline-offset: 5px;
+}
+
+.art-light, .art-steam { opacity: 0; }
+.art-glint { opacity: .5; }
+
+/* Keep the entire enquiry link as one target, including on touch screens. */
+.studio-service:is(:hover, :focus-visible, :active) {
+  &::before { transform: scaleX(1); }
+  & .studio-service-link, & .studio-service-top > span { color: var(--studio-gold); }
+  & .art-light, & .art-steam, & .art-glint { opacity: 1; }
+  & .art-windows { fill: #ffc855; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .studio-service::before, .studio-service-link svg, .service-art > g,
+  .art-lid, .art-glint {
+    transition: transform .46s cubic-bezier(.22, 1, .36, 1), opacity .28s;
+  }
+
+  .art-door { transform-origin: 28px 59px; }
+  .art-lid { transform-origin: 65px 33px; }
+  .art-steam { transform: translateY(6px); }
+  .art-light { transform-origin: 67px 30px; transform: scale(.6); }
+  .art-plant { transform-origin: 69px 45px; }
+  .art-windows { transition: fill .28s; }
+  .art-windows + .art-windows { transition-delay: .12s; }
+  .art-key { transform-origin: 46px 23px; }
+  .art-glint { transform-origin: 68px 17px; transform: scale(.65); }
+
+  .studio-service:is(:hover, :focus-visible, :active) {
+    & .studio-service-link svg { transform: translate(3px, -3px); }
+    & .art-door { transform: scaleX(.3); }
+    & .art-lid { transform: rotate(12deg); }
+    & .art-steam { transform: translateY(-3px); transition-delay: .08s; }
+    & .art-light { transform: scale(1); }
+    & .art-plant { transform: rotate(-11deg); }
+    & .art-cushions { transform: translateY(-3px); }
+    & .art-key { transform: rotate(-17deg); }
+    & .art-glint { transform: rotate(90deg); }
+  }
+
+  .studio-service:active .service-art { transform: scale(.95); }
+}
+
+@media (max-width: 600px) {
+  .service-art { width: 100%; }
+}

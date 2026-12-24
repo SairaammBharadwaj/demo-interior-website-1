@@ -1,0 +1,74 @@
+.wa-enquiry {
+  max-width: 520px;
+  color: #f8f2e5;
+  margin-top: 28px;
+  font: 400 15px/1.5 var(--studio-body);
+}
+.wa-enquiry fieldset, .studio-contact-grid > div { min-width: 0; }
+.wa-enquiry legend {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  width: 100%;
+  color: #e0c58b;
+  font: 400 17px/1.45 var(--studio-heading);
+}
+.wa-enquiry legend span, .wa-enquiry small {
+  color: #c0c8b7;
+  font: 400 13px/1.45 var(--studio-body);
+}
+.wa-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  margin: 19px 0 22px;
+}
+.wa-fields label { font-size: 14px; color: #e1e6d9; }
+.wa-fields input, .wa-fields select {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  margin-top: 6px;
+  border: 1px solid #666c5e;
+  border-radius: 3px;
+  background: #ffffff08;
+  color: #f8f2e5;
+  color-scheme: dark;
+  font-size: 16px;
+}
+.wa-fields select { padding-inline: 8px; }
+.wa-fields option { color: #f8f2e5; background: #222920; }
+.wa-fields input::placeholder, .wa-fields select:has(option[value=""]:checked) { color: #b5bdac; }
+.wa-enquiry :focus-visible { outline: 2px solid #e0c58b; outline-offset: 3px; }
+.wa-enquiry .studio-button { gap: 11px; padding: 12px 22px; font-size: 14px; }
+.wa-enquiry small { display: block; margin-top: 9px; }
+.project-viewer:has(.viewer-enquiry:not([hidden])) { width: min(580px, calc(100% - 24px)); }
+.viewer-enquiry { padding: 0 24px 24px; }
+.viewer-enquiry .wa-enquiry { max-width: none; margin: 20px 0 0; }
+.viewer-selection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-block: 1px solid #ffffff26;
+  padding: 12px 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.viewer-selection button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  color: #dfc488;
+}
+.viewer-selection span { margin-left: auto; text-align: right; }
+.viewer-selection img { width: 66px; border-radius: 2px; }
+@media (max-width: 520px), (min-width: 801px) and (max-width: 940px) {
+  .wa-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .wa-enquiry .studio-button { width: 100%; }
+  .viewer-enquiry { padding: 0 16px 18px; }
+  .viewer-selection { gap: 8px; }
+}
