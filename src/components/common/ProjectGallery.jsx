@@ -66,7 +66,7 @@ export default function ProjectGallery({ project, view, onClose }) {
       <div className="viewer-content">
         <div className="viewer-header">
           <div>
-            <span className="studio-kicker">{project.type} / AI visualisation</span>
+            <span className="studio-kicker">{project.type} / {project.medium || 'AI visualisation'}</span>
             <h2 id="gallery-title">{project.name}</h2>
           </div>
           <button className="viewer-control" type="button" onClick={onClose} aria-label="Close project">

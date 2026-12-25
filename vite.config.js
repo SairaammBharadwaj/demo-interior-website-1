@@ -3,6 +3,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { projects, imageUrl, imageWidths, thumbnailWidth } from './src/data/studio.js';
 import { searchFiles, structuredData } from './build/search.js';
+import { designs, films, filmUrl } from './src/data/media.js';
 
 // Keep historical photo collections in place locally, outside the release.
 function studioAssets() {
@@ -14,7 +15,8 @@ function studioAssets() {
         '/favicon.svg', '/dream-space-interiors.jpg', '/404.html',
         ...readdirSync('public/assets/fonts').filter(file => /\.(ttf|txt)$/.test(file))
           .map(file => '/assets/fonts/' + file),
-        ...projects.flatMap(project => project.views.flatMap(view =>
+        ...films.flatMap(film => [filmUrl(film, 'webp'), filmUrl(film, 'mp4')]),
+        ...[...projects, ...designs].flatMap(project => project.views.flatMap(view =>
           [thumbnailWidth, ...imageWidths].map(width => imageUrl(view.id, width))
         )),
       ];

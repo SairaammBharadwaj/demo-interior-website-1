@@ -188,5 +188,6 @@ export const thumbnailWidth = 144;
 export const imageWidths = [384, 768, 1536];
 
 export function imageUrl(id, width) {
-  return `/assets/projects/${id}-${width}.webp`;
+  const path = id.startsWith('designs/') ? id : 'projects/' + id;
+  return `/assets/${path}-${width}.webp`;
 }

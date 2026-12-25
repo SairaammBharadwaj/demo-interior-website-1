@@ -52,7 +52,10 @@ export default function FeaturedProjects({ onOpen }) {
               </button>
             ))}
           </div>
-          <span role="status">{visible.length} {visible.length === 1 ? 'project' : 'projects'}</span>
+          <nav className="media-links" aria-label="More portfolio collections">
+            <span role="status" className="sr-only">{visible.length} {visible.length === 1 ? 'project' : 'projects'}</span>
+            <a href="#films">Project films ↓</a><a href="#designs">3D designs ↓</a>
+          </nav>
         </div>
         <div className="studio-project-grid">
           {visible.map((project, index) => (

@@ -10,6 +10,7 @@ import Hero from './components/sections/Hero';
 import About from './components/sections/About';
 import Services from './components/sections/Services';
 import FeaturedProjects from './components/sections/FeaturedProjects';
+import MediaPortfolio from './components/sections/MediaPortfolio';
 import WhyChooseUs from './components/sections/WhyChooseUs';
 import Contact from './components/sections/Contact';
 import Footer from './components/layout/Footer';
@@ -75,6 +76,7 @@ export default function App() {
             <ErrorBoundary><About /></ErrorBoundary>
             <ErrorBoundary><Services /></ErrorBoundary>
             <ErrorBoundary><FeaturedProjects onOpen={openProject} /></ErrorBoundary>
+            <ErrorBoundary><MediaPortfolio onOpen={openProject} /></ErrorBoundary>
             <ErrorBoundary><WhyChooseUs /></ErrorBoundary>
             <ErrorBoundary><StudioNotes onOpen={openProject} /></ErrorBoundary>
             <ErrorBoundary><WorkProcess /></ErrorBoundary>
