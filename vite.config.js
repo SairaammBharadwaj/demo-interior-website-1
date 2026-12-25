@@ -11,6 +11,11 @@ function studioAssets() {
     name: 'studio-assets',
     apply: 'build',
     generateBundle() {
+      // Keep every page, poster and gallery image on the static delivery path.
+      this.emitFile({
+        type: 'asset', fileName: '_routes.json',
+        source: JSON.stringify({ version: 1, include: films.map(film => filmUrl(film, 'mp4')), exclude: [] }),
+      });
       const files = [
         '/favicon.svg', '/dream-space-interiors.jpg', '/404.html',
         ...readdirSync('public/assets/fonts').filter(file => /\.(ttf|txt)$/.test(file))
