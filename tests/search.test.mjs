@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { build } from 'vite';
 import { studio } from '../src/data/studio.js';
+import { pages } from '../build/collections.js';
 
 const origin = 'https://www.dreamspaceinteriors.in';
 
@@ -35,6 +36,24 @@ test('production HTML and crawler files describe the public website', async () =
   assert.ok(robots.includes('Sitemap: ' + origin + '/sitemap.xml'));
   assert.match(robots, /User-agent: \*\s+Allow: \/\s/);
   const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)];
-  assert.deepEqual(urls.map(match => match[1]), [site.url]);
+  assert.equal(pages.length, 11);
+  assert.deepEqual(urls.map(match => match[1]), [site.url, ...pages.map(page => origin + page.path)]);
+  const titles = new Set();
+  for (const page of pages) {
+    const pageHtml = read(page.path.slice(1) + 'index.html');
+    assert.ok(html.includes('href="' + page.path + '"'), page.path);
+    assert.ok(pageHtml.includes('rel="canonical" href="' + origin + page.path + '"'));
+    assert.ok(pageHtml.includes('property="og:url" content="' + origin + page.path + '"'));
+    assert.ok(pageHtml.includes('AI visualisation') && pageHtml.includes(studio.whatsapp));
+    assert.doesNotMatch(pageHtml, /noindex|undefined|localhost/);
+    assert.equal(pageHtml.match(/<h1>/g).length, 1);
+    titles.add(pageHtml.match(/<title>(.*?)<\/title>/)[1]);
+    const graph = JSON.parse(pageHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(graph['@graph'].find(node => node['@type'] === 'WebPage').url, origin + page.path);
+    for (const [, path] of pageHtml.matchAll(/(?:href|src)="\/(?!#)([^"]+)"/g)) {
+      assert.ok(files.has(path.endsWith('/') ? path + 'index.html' : path), path);
+    }
+  }
+  assert.equal(titles.size, pages.length);
   assert.match(read('404.html'), /content="noindex"/);
 });

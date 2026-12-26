@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react';
 import { projects, imageUrl, imageWidths, thumbnailWidth } from './src/data/studio.js';
 import { searchFiles, structuredData } from './build/search.js';
 import { designs, films, filmUrl } from './src/data/media.js';
+import { pages } from './build/collections.js';
+import { details } from './build/details.js';
 
 // Keep historical photo collections in place locally, outside the release.
 function studioAssets() {
@@ -17,7 +19,7 @@ function studioAssets() {
         source: JSON.stringify({ version: 1, include: films.map(film => filmUrl(film, 'mp4')), exclude: [] }),
       });
       const files = [
-        '/favicon.svg', '/dream-space-interiors.jpg', '/404.html',
+        '/favicon.svg', '/dream-space-interiors.jpg', '/404.html', '/details.css',
         ...readdirSync('public/assets/fonts').filter(file => /\.(ttf|txt)$/.test(file))
           .map(file => '/assets/fonts/' + file),
         ...films.flatMap(film => [filmUrl(film, 'webp'), filmUrl(film, 'mp4')]),
@@ -42,8 +44,21 @@ function studioMetadata(mode) {
   }
   return {
     name: 'studio-metadata',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = req.url.split('?')[0];
+        const page = pages.find(item => item.path === path);
+        if (!page) return next();
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end(details(page, new URL(site || server.resolvedUrls.local[0]).origin));
+      });
+    },
     generateBundle() {
       if (!site) throw new Error('Set VITE_SITE_URL to the public website address before building.');
+      for (const page of pages) {
+        this.emitFile({ type: 'asset', fileName: page.path.slice(1) + 'index.html',
+          source: details(page, new URL(site).origin) });
+      }
       for (const [fileName, source] of Object.entries(searchFiles(new URL(site).origin))) {
         this.emitFile({ type: 'asset', fileName, source });
       }
@@ -52,7 +67,8 @@ function studioMetadata(mode) {
       const address = site || context.server?.resolvedUrls?.local[0];
       const origin = address ? new URL(address).origin : '';
       return {
-        html: html.replaceAll('__STUDIO_ORIGIN__', origin),
+        html: html.replaceAll('__STUDIO_ORIGIN__', origin).replace('<!-- studio-pages -->',
+          pages.map(page => `<a href="${page.path}">${page.name}</a>`).join(' · ')),
         tags: [{
           tag: 'script',
           attrs: { type: 'application/ld+json' },

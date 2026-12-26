@@ -15,6 +15,7 @@
 .studio-project-meta small { color: #545d47; }
 .project-image-count { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .studio-project-meta strong { text-wrap: balance; }
+.studio-project-card .project-story { margin-top: 8px; font-size: 14px; min-height: 44px; gap: 12px; }
 @media (min-width: 1051px) {
   .studio-projects .studio-project-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .studio-project-card { grid-column: span 3; }

@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import Reveal from '../common/Reveal';
+import { servicePath } from '../../data/paths';
 import { ServiceIllustration, Home, Kitchen, Bedroom, Lounge, Office, Keys } from './ServiceIllustration';
 
 const services = [
@@ -25,7 +26,7 @@ export default function Services() {
         <div className="studio-services-grid">
           {services.map((service, i) => (
             <Reveal key={service.title} delay={i % 3 * 0.07}>
-              <a className="studio-service" href="#contact">
+              <a className="studio-service" href={servicePath(service.title)}>
                 <div className="studio-service-top">
                   <ServiceIllustration><service.icon /></ServiceIllustration>
                   <span>{String(i + 1).padStart(2, '0')}</span>

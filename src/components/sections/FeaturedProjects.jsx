@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, Images } from 'lucide-react';
 import { projects } from '../../data/studio';
+import { projectPath } from '../../data/paths';
 import ProjectImage from '../common/ProjectImage';
 import Reveal from '../common/Reveal';
 
@@ -14,7 +15,8 @@ function ProjectCard({ project, compact, onOpen }) {
     ? '(max-width: 640px) 94vw, (max-width: 1050px) 46vw, (max-width: 1340px) 30vw, 395px'
     : '(max-width: 640px) 94vw, (max-width: 1340px) 46vw, 607px';
   return (
-    <button className={compact ? 'studio-project-card compact' : 'studio-project-card'} type="button" aria-haspopup="dialog"
+    <article className={compact ? 'studio-project-card compact' : 'studio-project-card'}>
+    <button className="w-full text-left" type="button" aria-haspopup="dialog"
       onClick={() => onOpen(project, cover)} aria-label={`Explore ${project.name}, ${label}`}>
       <span className="studio-project-image">
         <ProjectImage view={cover} sizes={sizes} />
@@ -25,6 +27,9 @@ function ProjectCard({ project, compact, onOpen }) {
         <span className="project-image-count"><Images size={15} aria-hidden="true" />{label}</span>
       </span>
     </button>
+    <a className="studio-text-link project-story" href={projectPath(project.name)}
+      aria-label={`View project details for ${project.name}`}>View project details <ArrowUpRight size={15} /></a>
+    </article>
   );
 }
 
