@@ -19,7 +19,8 @@ function studioAssets() {
         source: JSON.stringify({ version: 1, include: films.map(film => filmUrl(film, 'mp4')), exclude: [] }),
       });
       const files = [
-        '/favicon.svg', '/dream-space-interiors.jpg', '/404.html', '/details.css',
+        '/favicon.svg', '/favicon.png', '/favicon.ico',
+        '/dream-space-interiors.jpg', '/404.html', '/details.css',
         ...readdirSync('public/assets/fonts').filter(file => /\.(ttf|txt)$/.test(file))
           .map(file => '/assets/fonts/' + file),
         ...films.flatMap(film => [filmUrl(film, 'webp'), filmUrl(film, 'mp4')]),

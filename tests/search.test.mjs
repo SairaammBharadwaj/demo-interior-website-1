@@ -31,6 +31,13 @@ test('production HTML and crawler files describe the public website', async () =
   assert.equal('tel:' + business.telephone, studio.telephone);
   assert.equal(business.address.streetAddress, studio.address.slice(0, -1).join(', '));
   assert.ok(files.has(new URL(business.image).pathname.slice(1)));
+  assert.equal(business.logo, origin + '/favicon.png');
+  const icon = Buffer.from(files.get('favicon.png'));
+  assert.equal(icon.readUInt32BE(0), 0x89504e47);
+  assert.deepEqual([icon.readUInt32BE(16), icon.readUInt32BE(20)], [192, 192]);
+  assert.ok(files.has('favicon.ico'));
+  const iconLink = 'rel="icon" type="image/png" sizes="192x192" href="/favicon.png"';
+  assert.ok(html.includes(iconLink));
 
   const robots = read('robots.txt');
   assert.ok(robots.includes('Sitemap: ' + origin + '/sitemap.xml'));
@@ -41,6 +48,7 @@ test('production HTML and crawler files describe the public website', async () =
   const titles = new Set();
   for (const page of pages) {
     const pageHtml = read(page.path.slice(1) + 'index.html');
+    assert.ok(pageHtml.includes(iconLink));
     assert.ok(html.includes('href="' + page.path + '"'), page.path);
     assert.ok(pageHtml.includes('rel="canonical" href="' + origin + page.path + '"'));
     assert.ok(pageHtml.includes('property="og:url" content="' + origin + page.path + '"'));

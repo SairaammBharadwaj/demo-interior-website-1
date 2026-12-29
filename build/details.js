@@ -51,7 +51,8 @@ export function details(page, origin) {
 <meta property="og:image" content="${image}">
 <meta property="og:image:alt" content="AI visualisation. ${escape(cover.alt)}">
 <meta property="og:url" content="${url}">
-<link rel="icon" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 <link rel="stylesheet" href="/details.css">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
 </head><body>

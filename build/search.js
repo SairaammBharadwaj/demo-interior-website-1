@@ -35,6 +35,7 @@ export function structuredData(origin) {
         url,
         description: 'Interior design studio in Boduppal, Hyderabad for homes, modular kitchens and commercial spaces.',
         image: url + 'dream-space-interiors.jpg',
+        logo: url + 'favicon.png',
         telephone: studio.telephone.slice(4),
         email: studio.email,
         address: {
